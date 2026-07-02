@@ -1,0 +1,8 @@
+tipo;nombre;potencia_W;lumenes_lm;temp_color_K;angulo_haz;IP;CRI;acabados;precio_ARS;SKU
+embutido;Spot embutido LED 7W;7;560;3000;38;IP44;93;negro/blanco;18900;
+embutido;Spot embutido LED 12W;12;1020;3000;38;IP44;93;negro/blanco;27500;
+embutido;Spot embutido LED 20W;20;1800;3000;38;IP44;93;negro/blanco;39900;
+aplique;Aplique bidireccional 6W;6;420;3000;;IP54;90;negro/blanco;24900;
+aplique;Aplique bidireccional 10W;10;780;3000;;IP54;90;negro/blanco;34900;
+tira;Tira LED 60 led/m;4.8;450;3000;;IP65;90;;12900;
+tira;Tira LED 120 led/m;9.6;900;3000;;IP65;90;;19900;

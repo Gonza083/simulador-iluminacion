@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    html,body{margin:0;padding:0;background:#08080a}
+    *{box-sizing:border-box}
+    input[type="range"]{-webkit-appearance:none;appearance:none;outline:none;border:none;cursor:pointer;margin:0;padding:0}
+    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#f4f1ea;border:4px solid #0a0a0c;box-shadow:0 0 0 1.5px rgba(255,255,255,.65),0 3px 10px rgba(0,0,0,.6)}
+    input[type="range"]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#f4f1ea;border:4px solid #0a0a0c;box-shadow:0 0 0 1.5px rgba(255,255,255,.65)}
+    ::selection{background:rgba(255,170,80,.35)}
+  </style>
+</helmet>
+<div data-screen-label="Simulador de iluminación" style="height:100vh;display:flex;flex-direction:column;background:#08080a;color:#ececea;font-family:'Space Grotesk',sans-serif;overflow:hidden">
+  <header style="height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;color:#6d6d76;border:1px dashed rgba(255,255,255,.25);padding:5px 12px;border-radius:4px">TU MARCA</div>
+      <div style="font-size:16px;font-weight:600;letter-spacing:.3px">Simulador de iluminación</div>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#6d6d76;letter-spacing:1.5px">PRECIOS EN ARS</div>
+  </header>
+  <div style="flex:1;display:flex;min-height:0">
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 22px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;color:#6d6d76;margin-right:8px">AMBIENTE</div>
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.pick }}" style="{{ t.st }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+      <div style="flex:1;min-height:320px;position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#0a0a0e">
+        <sc-for list="{{ shapes }}" as="s" hint-placeholder-count="6">
+          <div style="{{ s.st }}"></div>
+        </sc-for>
+        <sc-for list="{{ layers }}" as="l" hint-placeholder-count="8">
+          <div style="{{ l.st }}"></div>
+        </sc-for>
+        <div style="{{ ambientStyle }}"></div>
+        <div style="position:absolute;inset:0;box-shadow:inset 0 0 140px 30px rgba(0,0,0,.5);pointer-events:none"></div>
+        <div style="position:absolute;top:20px;right:26px;text-align:right;pointer-events:none">
+          <div style="{{ kelvinBigSt }}">{{ kelvinLabel }}</div>
+          <div style="{{ kelvinNameSt }}">{{ kelvinName }}</div>
+        </div>
+        <div style="position:absolute;left:24px;bottom:18px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.5);pointer-events:none">{{ resumen }}</div>
+      </div>
+    </main>
+    <aside style="width:384px;flex:none;border-left:1px solid rgba(255,255,255,.08);background:#0c0c10;display:flex;flex-direction:column;overflow-y:auto">
+      <div style="padding:22px 24px 8px;display:flex;flex-direction:column;gap:26px">
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a">01 — PRODUCTO</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <button onClick="{{ pickSpot }}" style="{{ spotCardSt }}">
+              <div style="width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center">
+                <div style="width:6px;height:6px;border-radius:50%;background:currentColor"></div>
+              </div>
+              <div style="font-size:12.5px;font-weight:600">Spot embutido</div>
+            </button>
+            <button onClick="{{ pickAplique }}" style="{{ apliqueCardSt }}">
+              <div style="width:11px;height:22px;border-radius:3px;border:2px solid currentColor"></div>
+              <div style="font-size:12.5px;font-weight:600">Aplique</div>
+            </button>
+            <button onClick="{{ pickTira }}" style="{{ tiraCardSt }}">
+              <div style="width:28px;height:8px;border-radius:5px;border:2px solid currentColor;margin-top:7px;margin-bottom:7px"></div>
+              <div style="font-size:12.5px;font-weight:600">Tira LED</div>
+            </button>
+          </div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a">02 — TEMPERATURA DE COLOR</div>
+            <div style="{{ kelvinChipSt }}">{{ kelvinLabel }}</div>
+          </div>
+          <input type="range" min="2700" max="6500" step="50" value="{{ kelvin }}" onChange="{{ setKelvin }}" style="width:100%;height:12px;border-radius:8px;background:linear-gradient(90deg,#ff8f1f,#ffb45c,#ffdcae,#fff6e8,#eaf1ff,#cfdfff)">
+          <div style="display:flex;justify-content:space-between">
+            <sc-for list="{{ presets }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.pick }}" style="{{ p.st }}">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a">{{ beamHeading }}</div>
+          <div style="display:flex;gap:8px">
+            <sc-for list="{{ beamChips }}" as="c" hint-placeholder-count="4">
+              <button onClick="{{ c.pick }}" style="{{ c.st }}">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a">{{ variantHeading }}</div>
+          <div style="display:flex;gap:8px">
+            <sc-for list="{{ variantChips }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.pick }}" style="{{ v.st }}">
+                <div style="font-weight:600">{{ v.label }}</div>
+                <div style="font-size:11px;opacity:.65;margin-top:2px">{{ v.sub }}</div>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+        <sc-if value="{{ showFinish }}" hint-placeholder-val="{{ true }}">
+          <section style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a">05 — ACABADO</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a8a8b0">{{ finishLabel }}</div>
+            </div>
+            <div style="display:flex;gap:14px">
+              <button onClick="{{ pickNegro }}" style="{{ negroSt }}"></button>
+              <button onClick="{{ pickBlanco }}" style="{{ blancoSt }}"></button>
+            </div>
+          </section>
+        </sc-if>
+        <section style="display:flex;flex-direction:column;gap:4px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.8px;color:#71717a;margin-bottom:8px">FICHA TÉCNICA — {{ productName }}</div>
+          <sc-for list="{{ fichaRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1px;color:#77777f">{{ r.k }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#d9d6cf">{{ r.v }}</div>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+      <div style="position:sticky;bottom:0;margin-top:auto;padding:16px 24px 20px;background:linear-gradient(to top,#0c0c10 72%,rgba(12,12,16,0));border-top:1px solid rgba(255,255,255,.08)">
+        <sc-if value="{{ showPrices }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+            <div style="font-size:26px;font-weight:700;letter-spacing:.4px">{{ priceLabel }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#71717a;letter-spacing:1px">{{ priceSub }}</div>
+          </div>
+        </sc-if>
+        <button onClick="{{ addQuote }}" style="{{ ctaSt }}">{{ ctaLabel }}</button>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;cantidadLuces&quot;: {&quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 3, &quot;min&quot;: 1, &quot;max&quot;: 5, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Escena&quot;},
+  &quot;luzAmbiente&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 20, &quot;min&quot;: 0, &quot;max&quot;: 60, &quot;step&quot;: 5, &quot;unit&quot;: &quot;%&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Escena&quot;},
+  &quot;mostrarPrecios&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Comercial&quot;}
+}">
+class Component extends DCLogic {
+  state = { scene: 'living', product: 'spot', kelvin: 3000, angle: 38, vi: 1, largo: 2, finish: 'negro', sent: false };
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     CATÁLOGO DE PRODUCTOS  ·  editá SOLO esta lista para cargar tus productos
+     ───────────────────────────────────────────────────────────────────────────
+     Hay 3 tipos y el simulador muestra uno de cada: 'embutido', 'aplique', 'tira'.
+
+     ► Para AGREGAR una variante (ej. otra potencia): sumá una línea en "variantes".
+     ► Para CAMBIAR un producto: editá su "nombre", "ip", "cri" o sus variantes.
+
+     Formato de cada variante:
+       • embutido / aplique →  { w: watts, lm: lúmenes, precio: pesos }
+       • tira LED           →  { ledm: led/m, wpm: W/m, lmm: lm/m, precio: pesos POR METRO }
+
+     Reglas:
+       • "precio": solo el número, sin $ ni puntos.  Ej: 27500
+       • En embutido/aplique podés agregar "size" (opcional) para ajustar el tamaño
+         del artefacto en pantalla. Si no lo ponés, se calcula solo según la potencia.
+     ═══════════════════════════════════════════════════════════════════════════ */
+  catalog = [
+    { tipo: 'embutido', nombre: 'Spot embutido LED', ip: 'IP44', cri: 93, variantes: [
+        { w: 7,  lm: 560,  precio: 18900 },
+        { w: 12, lm: 1020, precio: 27500 },
+        { w: 20, lm: 1800, precio: 39900 } ] },
+
+    { tipo: 'aplique', nombre: 'Aplique bidireccional', ip: 'IP54', cri: 90, variantes: [
+        { w: 6,  lm: 420,  precio: 24900 },
+        { w: 10, lm: 780,  precio: 34900 },
+        { w: 16, lm: 1300, precio: 49900 } ] },
+
+    { tipo: 'tira', nombre: 'Tira LED', ip: 'IP65', cri: 90, variantes: [
+        { ledm: 60,  wpm: 4.8,  lmm: 450,  precio: 12900 },
+        { ledm: 120, wpm: 9.6,  lmm: 900,  precio: 19900 },
+        { ledm: 240, wpm: 19.2, lmm: 1800, precio: 32900 } ] }
+  ];
+
+  /* Convierte el catálogo de arriba al formato interno del simulador.
+     No hace falta tocar esto: calcula solo las etiquetas y los parámetros visuales. */
+  buildProducts() {
+    const fmt = (x) => x.toLocaleString('es-AR');
+    const KEY = { embutido: 'spot', aplique: 'aplique', tira: 'tira' };
+    const out = {};
+    for (const p of this.catalog) {
+      const key = KEY[p.tipo] || p.tipo;
+      if (p.tipo === 'tira') {
+        out[key] = { name: p.nombre, ip: p.ip, cri: p.cri, variants: p.variantes.map((v) => {
+          const spacing = v.ledm >= 200 ? 0 : Math.round(840 / v.ledm);
+          return { label: v.ledm + ' led/m', sub: String(v.wpm).replace('.', ',') + ' W/m',
+                   lmm: v.lmm, wpm: v.wpm, price: v.precio,
+                   spacing, dots: spacing > 0 ? Math.min(0.6, 33 / v.ledm) : 0 };
+        }) };
+      } else {
+        out[key] = { name: p.nombre, ip: p.ip, cri: p.cri, variants: p.variantes.map((v) => ({
+          label: v.w + ' W', sub: fmt(v.lm) + ' lm', lm: v.lm, price: v.precio,
+          size: v.size ?? Math.round(Math.max(24, Math.min(48, 20 + v.w * 1.3))) })) };
+      }
+    }
+    return out;
+  }
+
+  set(patch) { this.setState(Object.assign({ sent: false }, patch)); }
+
+  kRGB(k) {
+    const t = k / 100;
+    const cl = (x) => Math.min(255, Math.max(0, x));
+    const r = t <= 66 ? 255 : cl(329.698727446 * Math.pow(t - 60, -0.1332047592));
+    const g = t <= 66 ? cl(99.4708025861 * Math.log(t) - 161.1195681661) : cl(288.1221695283 * Math.pow(t - 60, -0.0755148492));
+    const b = t >= 66 ? 255 : (t <= 19 ? 0 : cl(138.5177312231 * Math.log(t - 10) - 305.0447927307));
+    return [Math.round(r), Math.round(g), Math.round(b)];
+  }
+
+  linspace(a, b, n) {
+    if (n <= 1) return [(a + b) / 2];
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(a + (b - a) * i / (n - 1));
+    return out;
+  }
+
+  renderVals() {
+    const S = this.state;
+    const mono = "'IBM Plex Mono',monospace";
+    const grotesk = "'Space Grotesk',sans-serif";
+
+    const SCENES = {
+      living:     { label: 'Living',     ceil: 7,  floor: 78, wall: '#111117', apl: { y: 34 }, tira: { x1: 9,  x2: 91, y: 14, washTo: 58 } },
+      cocina:     { label: 'Cocina',     ceil: 6,  floor: 78, wall: '#101016', apl: { y: 26 }, tira: { x1: 13, x2: 87, y: 38, washTo: 55 } },
+      dormitorio: { label: 'Dormitorio', ceil: 7,  floor: 78, wall: '#100f16', apl: { y: 32 }, tira: { x1: 9,  x2: 91, y: 14, washTo: 58 } },
+      fachada:    { label: 'Fachada',    ceil: 13, floor: 80, wall: '#07070b', apl: { y: 40 }, tira: { x1: 12, x2: 88, y: 17, washTo: 66 } }
+    };
+
+    const PRODUCTS = this.buildProducts();
+
+    const sc = SCENES[S.scene];
+    const P = PRODUCTS[S.product];
+    const V = P.variants[Math.min(S.vi, P.variants.length - 1)];
+    const [r, g, b] = this.kRGB(S.kelvin);
+    const col = (a) => 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+    const n = Math.max(1, Math.min(5, this.props.cantidadLuces ?? 3));
+    const amb = Math.max(0, Math.min(60, this.props.luzAmbiente ?? 20)) / 100;
+    const finC = S.finish === 'negro' ? '#1c1c22' : '#d9d9d3';
+    const finB = S.finish === 'negro' ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.4)';
+    const fmt = (x) => x.toLocaleString('es-AR');
+    const TR = 'all .25s ease';
+
+    // ---------- scene shapes ----------
+    const sh = (l, t, w, h, bg, rad) => ({ st: { position: 'absolute', left: l + '%', top: t + '%', width: w + '%', height: h + '%', background: bg, borderRadius: rad || '0', pointerEvents: 'none' } });
+    const shapes = [
+      sh(0, 0, 100, sc.floor, 'linear-gradient(to bottom,' + sc.wall + ',#0c0c11)'),
+      sh(0, sc.floor, 100, 100 - sc.floor, 'linear-gradient(to bottom,#101015,#08080b)'),
+      sh(0, sc.ceil - 0.25, 100, 0.4, 'rgba(255,255,255,.055)')
+    ];
+    if (S.scene === 'living') {
+      shapes.push(
+        sh(18, 76.5, 50, 5.5, '#0f0f14', '50%'),
+        sh(42, 27, 14, 19, '#1a1a21', '2px'), sh(43.2, 29.5, 11.6, 14, '#0e0e13'),
+        sh(14, 56, 30, 12.5, '#1c1c24', '8px 8px 2px 2px'),
+        sh(12, 67, 34, 11, '#20202a', '4px 4px 8px 8px'),
+        sh(11, 60, 4.5, 18, '#23232d', '6px'), sh(42.5, 60, 4.5, 18, '#23232d', '6px'),
+        sh(56, 71.5, 16, 6.5, '#1b1b23', '3px'),
+        sh(74, 62, 3.5, 16, '#17171e', '3px 3px 0 0')
+      );
+    } else if (S.scene === 'cocina') {
+      shapes.push(
+        sh(12, 14, 76, 22, '#16161d', '2px'),
+        sh(30.5, 14, 0.6, 22, '#0d0d12'), sh(49.5, 14, 0.6, 22, '#0d0d12'), sh(68.5, 14, 0.6, 22, '#0d0d12'),
+        sh(10, 54, 80, 2.4, '#24242e', '2px'),
+        sh(10, 56.4, 80, 21.6, '#15151c'),
+        sh(29.5, 56.4, 0.6, 21.6, '#0d0d12'), sh(49.5, 56.4, 0.6, 21.6, '#0d0d12'), sh(69.5, 56.4, 0.6, 21.6, '#0d0d12'),
+        sh(44, 51.2, 2.2, 2.8, '#2a2a34', '2px 2px 0 0')
+      );
+    } else if (S.scene === 'dormitorio') {
+      shapes.push(
+        sh(26, 44, 48, 15, '#1a1a22', '8px 8px 0 0'),
+        sh(29.5, 52.5, 15, 6.5, '#23232c', '5px'), sh(55.5, 52.5, 15, 6.5, '#23232c', '5px'),
+        sh(22, 59, 56, 15, '#1e1e27', '4px'),
+        sh(22, 64.5, 56, 9.5, '#171720', '3px'),
+        sh(11, 65, 9, 13, '#191920', '3px'), sh(80, 65, 9, 13, '#191920', '3px')
+      );
+    } else {
+      shapes.push(
+        sh(10, 15, 80, 65, '#101017'),
+        sh(8, 11.5, 84, 4, '#15151d', '2px'),
+        sh(45, 55, 10, 25, '#181820', '3px 3px 0 0'),
+        sh(18, 31, 12, 15, '#0c0c12'), sh(18, 31, 12, 15, 'rgba(0,0,0,0)', '0'),
+        sh(70, 31, 12, 15, '#0c0c12'),
+        sh(42, 80, 16, 5, '#0e0e13')
+      );
+    }
+
+    // ---------- light layers ----------
+    const layers = [];
+    const L = (st) => layers.push({ st: Object.assign({ position: 'absolute', pointerEvents: 'none', transition: TR }, st) });
+    const H = sc.floor - sc.ceil;
+    const halfSpread = (deg, hPct) => Math.tan(deg * Math.PI / 360) * hPct / 1.6;
+
+    if (S.product === 'spot') {
+      const I = Math.min(1.25, V.lm / 1000);
+      const aCone = Math.min(0.8, 0.5 * I * Math.pow(38 / S.angle, 0.35));
+      const half = halfSpread(S.angle, H);
+      const xs = this.linspace(20, 80, n);
+      xs.forEach((x) => {
+        L({ left: (x - half) + '%', top: sc.ceil + '%', width: (half * 2) + '%', height: H + '%',
+            background: 'linear-gradient(to bottom,' + col(aCone) + ',' + col(aCone * 0.45) + ' 42%,rgba(0,0,0,0) 96%)',
+            clipPath: 'polygon(calc(50% - ' + (V.size * 0.3) + 'px) 0%,calc(50% + ' + (V.size * 0.3) + 'px) 0%,100% 100%,0% 100%)',
+            filter: 'blur(6px)', mixBlendMode: 'screen' });
+        const pw = half * 2.3 + 4;
+        L({ left: (x - pw / 2) + '%', top: (sc.floor - 3.2) + '%', width: pw + '%', height: '6.5%',
+            background: 'radial-gradient(ellipse at 50% 50%,' + col(Math.min(0.55, 0.4 * I)) + ',rgba(0,0,0,0) 70%)',
+            filter: 'blur(5px)', mixBlendMode: 'screen' });
+        L({ left: x + '%', top: sc.ceil + '%', transform: 'translate(-50%,-35%)', width: (V.size * 2.6) + 'px', height: (V.size * 1.3) + 'px',
+            background: 'radial-gradient(ellipse,' + col(0.7) + ',rgba(0,0,0,0) 70%)', filter: 'blur(4px)', mixBlendMode: 'screen' });
+        L({ left: x + '%', top: sc.ceil + '%', transform: 'translate(-50%,-88%)', width: V.size + 'px', height: Math.max(7, V.size * 0.26) + 'px',
+            background: finC, border: '1px solid ' + finB, borderRadius: '2px 2px 3px 3px' });
+        L({ left: x + '%', top: sc.ceil + '%', transform: 'translate(-50%,-30%)', width: (V.size * 0.62) + 'px', height: '3px',
+            borderRadius: '2px', background: col(0.95), boxShadow: '0 0 10px 2px ' + col(0.5) });
+      });
+    } else if (S.product === 'aplique') {
+      const I = Math.min(1.3, V.lm / 800);
+      const aC = Math.min(0.7, 0.45 * I * Math.pow(38 / S.angle, 0.3));
+      const y = sc.apl.y;
+      const xs = this.linspace(24, 76, Math.min(n, 4));
+      const upH = y - sc.ceil, downH = sc.floor - y;
+      const hUp = halfSpread(S.angle, upH), hDown = halfSpread(S.angle, downH);
+      const bw = Math.max(10, V.size * 0.42), bh = V.size;
+      xs.forEach((x) => {
+        L({ left: (x - hUp) + '%', top: sc.ceil + '%', width: (hUp * 2) + '%', height: upH + '%',
+            background: 'linear-gradient(to top,' + col(aC) + ',' + col(aC * 0.35) + ' 55%,rgba(0,0,0,0) 98%)',
+            clipPath: 'polygon(0% 0%,100% 0%,calc(50% + ' + (bw * 0.5) + 'px) 100%,calc(50% - ' + (bw * 0.5) + 'px) 100%)',
+            filter: 'blur(6px)', mixBlendMode: 'screen' });
+        L({ left: (x - hDown) + '%', top: y + '%', width: (hDown * 2) + '%', height: downH + '%',
+            background: 'linear-gradient(to bottom,' + col(aC) + ',' + col(aC * 0.35) + ' 55%,rgba(0,0,0,0) 98%)',
+            clipPath: 'polygon(calc(50% - ' + (bw * 0.5) + 'px) 0%,calc(50% + ' + (bw * 0.5) + 'px) 0%,100% 100%,0% 100%)',
+            filter: 'blur(6px)', mixBlendMode: 'screen' });
+        L({ left: x + '%', top: y + '%', transform: 'translate(-50%,-50%)', width: (hDown * 1.6) + '%', height: '34%',
+            background: 'radial-gradient(ellipse,' + col(0.16) + ',rgba(0,0,0,0) 68%)', filter: 'blur(10px)', mixBlendMode: 'screen' });
+        const pw = hDown * 1.8 + 3;
+        L({ left: (x - pw / 2) + '%', top: (sc.floor - 2.6) + '%', width: pw + '%', height: '5.5%',
+            background: 'radial-gradient(ellipse,' + col(Math.min(0.45, 0.32 * I)) + ',rgba(0,0,0,0) 70%)', filter: 'blur(5px)', mixBlendMode: 'screen' });
+        L({ left: x + '%', top: y + '%', transform: 'translate(-50%,-50%)', width: bw + 'px', height: bh + 'px',
+            background: finC, border: '1px solid ' + finB, borderRadius: '3px', boxShadow: '0 4px 14px rgba(0,0,0,.5)' });
+      });
+    } else {
+      const T = sc.tira;
+      const fullW = T.x2 - T.x1;
+      const w = Math.max(10, fullW * S.largo / 5);
+      const cx = (T.x1 + T.x2) / 2;
+      const x1 = cx - w / 2;
+      const I = Math.min(1.3, V.lmm / 900);
+      const aw = Math.min(0.6, 0.42 * I);
+      L({ left: (x1 - 1.5) + '%', top: T.y + '%', width: (w + 3) + '%', height: (T.washTo - T.y) + '%',
+          background: 'linear-gradient(to bottom,' + col(aw) + ',' + col(aw * 0.35) + ' 50%,rgba(0,0,0,0) 96%)',
+          filter: 'blur(7px)', mixBlendMode: 'screen' });
+      L({ left: x1 + '%', top: (T.washTo - 2) + '%', width: w + '%', height: '4.5%',
+          background: 'radial-gradient(ellipse,' + col(Math.min(0.4, 0.3 * I)) + ',rgba(0,0,0,0) 70%)', filter: 'blur(5px)', mixBlendMode: 'screen' });
+      L({ left: x1 + '%', top: T.y + '%', transform: 'translateY(-100%)', width: w + '%', height: '4px',
+          background: '#1a1a20', borderRadius: '2px 2px 0 0', border: '1px solid rgba(255,255,255,.1)' });
+      L({ left: x1 + '%', top: T.y + '%', width: w + '%', height: '3px', borderRadius: '2px',
+          background: col(0.95), boxShadow: '0 0 16px 3px ' + col(0.45) });
+      if (V.spacing > 0) {
+        L({ left: x1 + '%', top: T.y + '%', width: w + '%', height: '3px', borderRadius: '2px',
+            background: 'repeating-linear-gradient(90deg,rgba(6,6,9,' + V.dots + ') 0px,rgba(6,6,9,' + V.dots + ') ' + (V.spacing * 0.5) + 'px,rgba(0,0,0,0) ' + (V.spacing * 0.5) + 'px,rgba(0,0,0,0) ' + V.spacing + 'px)' });
+      }
+    }
+
+    const ambientStyle = { position: 'absolute', inset: 0, pointerEvents: 'none', transition: TR, mixBlendMode: 'screen',
+      background: 'radial-gradient(130% 100% at 50% 30%,' + col(amb * 0.3) + ',rgba(0,0,0,0) 75%)' };
+
+    // ---------- UI helpers ----------
+    const chip = (active) => ({ padding: '9px 6px', flex: '1', borderRadius: '8px', textAlign: 'center',
+      border: '1px solid ' + (active ? col(0.85) : 'rgba(255,255,255,.13)'),
+      background: active ? col(0.1) : 'rgba(255,255,255,.03)',
+      color: active ? '#f5f2ec' : '#8f8f98', fontFamily: grotesk, fontSize: '13px', fontWeight: 500,
+      cursor: 'pointer', transition: 'all .15s' });
+    const tab = (active) => ({ padding: '7px 16px', borderRadius: '999px',
+      border: '1px solid ' + (active ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.1)'),
+      background: active ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,0)',
+      color: active ? '#fff' : '#84848c', fontFamily: grotesk, fontSize: '13px', fontWeight: 500, cursor: 'pointer', transition: 'all .15s' });
+    const card = (active) => ({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '9px',
+      padding: '14px 6px 12px', borderRadius: '10px',
+      border: '1px solid ' + (active ? col(0.8) : 'rgba(255,255,255,.12)'),
+      background: active ? col(0.08) : 'rgba(255,255,255,.02)',
+      color: active ? '#f4f1ea' : '#8f8f98', fontFamily: grotesk, cursor: 'pointer', transition: 'all .15s' });
+
+    const tabs = Object.keys(SCENES).map((k) => ({ label: SCENES[k].label, pick: () => this.set({ scene: k }), st: tab(k === S.scene) }));
+    const presets = [['Cálida', 2700], ['Neutra', 4000], ['Fría', 6500]].map(([lab, k]) => ({
+      label: lab + ' · ' + k + ' K',
+      pick: () => this.set({ kelvin: k }),
+      st: { background: 'none', border: 'none', cursor: 'pointer', fontFamily: mono, fontSize: '10.5px', letterSpacing: '1px',
+        color: Math.abs(S.kelvin - k) < 300 ? '#f0ede6' : '#6d6d76', padding: 0, transition: 'color .15s' } }));
+
+    const isTira = S.product === 'tira';
+    const beamChips = isTira
+      ? [1, 2, 5].map((m) => ({ label: m + ' m', pick: () => this.set({ largo: m }), st: chip(m === S.largo) }))
+      : [15, 24, 38, 60].map((a) => ({ label: a + '°', pick: () => this.set({ angle: a }), st: chip(a === S.angle) }));
+    const variantChips = P.variants.map((v, i) => ({ label: v.label, sub: v.sub,
+      pick: () => this.set({ vi: i }), st: chip(i === Math.min(S.vi, P.variants.length - 1)) }));
+
+    const swatch = (c, active, ring) => ({ width: '30px', height: '30px', borderRadius: '50%', background: c, cursor: 'pointer',
+      border: '1px solid ' + ring,
+      boxShadow: active ? '0 0 0 3px #0c0c10, 0 0 0 5px ' + col(0.85) : 'none', transition: 'box-shadow .15s' });
+
+    const price = isTira ? V.price * S.largo : V.price;
+    const consumo = isTira ? (V.wpm * S.largo).toLocaleString('es-AR') + ' W' : V.label;
+    const fichaRows = [
+      { k: 'FLUJO LUMINOSO', v: isTira ? fmt(V.lmm) + ' lm/m' : fmt(V.lm) + ' lm × ' + (S.product === 'aplique' ? Math.min(n, 4) : n) },
+      { k: 'CONSUMO', v: consumo },
+      { k: 'CRI', v: '≥ ' + P.cri },
+      { k: 'PROTECCIÓN', v: P.ip },
+      { k: 'TEMPERATURA', v: S.kelvin + ' K' },
+      isTira ? { k: 'LONGITUD', v: S.largo + ' m' } : { k: 'ÁNGULO DEL HAZ', v: S.angle + '°' }
+    ];
+
+    const kelvinName = S.kelvin < 3300 ? 'Luz cálida' : (S.kelvin < 5000 ? 'Luz neutra' : 'Luz fría');
+    const beam = isTira ? S.largo + ' m' : S.angle + '°';
+
+    return {
+      tabs, shapes, layers, ambientStyle, presets, beamChips, variantChips, fichaRows,
+      kelvin: S.kelvin,
+      setKelvin: (e) => this.set({ kelvin: +e.target.value }),
+      kelvinLabel: S.kelvin + ' K',
+      kelvinName,
+      kelvinBigSt: { fontFamily: grotesk, fontSize: '38px', fontWeight: 700, letterSpacing: '.5px', color: '#fff', textShadow: '0 0 26px ' + col(0.8), transition: TR },
+      kelvinNameSt: { fontFamily: mono, fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: col(0.9), marginTop: '2px', transition: TR },
+      kelvinChipSt: { fontFamily: mono, fontSize: '12px', color: '#0a0a0c', background: col(0.95), padding: '3px 10px', borderRadius: '5px', fontWeight: 500, transition: TR },
+      resumen: P.name + ' · ' + V.label + ' · ' + S.kelvin + ' K · ' + beam,
+      pickSpot: () => this.set({ product: 'spot', vi: 1 }),
+      pickAplique: () => this.set({ product: 'aplique', vi: 1 }),
+      pickTira: () => this.set({ product: 'tira', vi: 1 }),
+      spotCardSt: card(S.product === 'spot'),
+      apliqueCardSt: card(S.product === 'aplique'),
+      tiraCardSt: card(S.product === 'tira'),
+      beamHeading: isTira ? '03 — LONGITUD' : '03 — ÁNGULO DEL HAZ',
+      variantHeading: isTira ? '04 — DENSIDAD LED' : '04 — POTENCIA',
+      showFinish: !isTira,
+      finishLabel: S.finish === 'negro' ? 'Negro mate' : 'Blanco',
+      negroSt: swatch('#1c1c22', S.finish === 'negro', 'rgba(255,255,255,.25)'),
+      blancoSt: swatch('#d9d9d3', S.finish === 'blanco', 'rgba(0,0,0,.4)'),
+      pickNegro: () => this.set({ finish: 'negro' }),
+      pickBlanco: () => this.set({ finish: 'blanco' }),
+      productName: P.name.toUpperCase(),
+      showPrices: this.props.mostrarPrecios ?? true,
+      priceLabel: '$ ' + fmt(price),
+      priceSub: isTira ? S.largo + ' M DE TIRA' : 'POR UNIDAD',
+      addQuote: () => this.setState({ sent: true }),
+      ctaLabel: S.sent ? 'Agregado a la cotización ✓' : 'Agregar a cotización',
+      ctaSt: { width: '100%', padding: '14px', borderRadius: '10px', fontFamily: grotesk, fontSize: '15px', fontWeight: 600,
+        cursor: 'pointer', transition: 'all .2s',
+        border: S.sent ? '1px solid ' + col(0.8) : '1px solid rgba(255,255,255,.2)',
+        background: S.sent ? col(0.16) : '#f4f1ea',
+        color: S.sent ? '#fff' : '#0a0a0c' }
+    };
+  }
+}
+</script>
+</body>
+</html>
